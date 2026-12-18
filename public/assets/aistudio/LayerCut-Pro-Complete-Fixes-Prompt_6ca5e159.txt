@@ -1,0 +1,1014 @@
+LAYERCUT PRO — COMPLETE FIXES & UI IMPROVEMENTS
+================================================
+
+PROJECT INSTRUCTION
+-------------------
+Update the existing LayerCut Pro project. This is not a rebuild.
+
+Investigate the current implementation before changing it. Fix the underlying causes of bugs and connect every control to real application functionality. Do not replace working systems unnecessarily.
+
+PRIORITY ORDER
+--------------
+1. Video playback reliability.
+2. Music and SFX playback reliability.
+3. Music Library display and layout.
+4. Effects Library redesign.
+5. Overlay Library cleanup.
+6. Timeline label cleanup and 3D indicator.
+7. Graph, effect and parameter copy/paste.
+8. Full regression testing.
+
+LAYERCUT — KEYFRAME SYSTEM REVISION
+
+Completely update and improve LayerCut's keyframe system. The goal is to create a professional, precise animation workflow where every animatable property has its own independent keyframes and keyframe interaction is controlled by layer selection.
+
+IMPORTANT: Modify the existing keyframe system. Do not build a separate animation system, remove existing functionality, or break existing projects, timeline behaviour, effects, or animations.
+
+1. Independent Property Keyframes
+
+Keyframes must be applied to individual properties, not entire effects, layers, or groups of controls.
+
+Every animatable value must have its own independent keyframe button and animation track.
+
+For example, a Blur effect might have:
+
+- Magnitude
+- Strength
+- Intensity
+- Radius
+- Opacity
+
+Each property must have its own keyframe controls.
+
+When a user activates a keyframe for Magnitude, only Magnitude should receive a keyframe. Strength, Intensity, Radius and Opacity must remain unaffected.
+
+The user must be able to animate one property while leaving all other properties static.
+
+2. Independent Animation Tracks
+
+When expanding an effect or layer in the timeline, display separate property tracks.
+
+Example:
+
+Blur Effect
+├── Magnitude     ◆────────◆────────◆
+├── Strength      ───◆──────────◆────
+├── Intensity     ◆────────────────◆
+└── Opacity       ─────◆─────────────
+
+Each track must represent its own property's animation data.
+
+Requirements:
+
+- Each property maintains its own keyframe timestamps.
+- Each property maintains its own animated values.
+- Each property can have a different number of keyframes.
+- Keyframes on one property must never automatically create keyframes on another.
+- Changing one property's animation must not affect other properties.
+- Static properties must remain static unless explicitly animated.
+
+3. Keyframe Selection and Editing
+
+Every keyframe must be associated with its specific property and layer.
+
+Users must be able to:
+
+- Add keyframes independently.
+- Select individual keyframes.
+- Move keyframes along the timeline.
+- Change keyframe values.
+- Delete individual keyframes.
+- Adjust interpolation and easing independently.
+- Create multiple keyframes for the same property.
+- Animate multiple properties simultaneously.
+
+Deleting or modifying one keyframe must never accidentally modify another property's keyframes.
+
+4. Layer Selection Controls Keyframe Interaction
+
+This is an important behaviour change.
+
+Keyframes should remain visible on the timeline, but users must not be able to interact with them until they select a layer.
+
+When no layer is selected:
+
+- Keyframes remain visible.
+- Keyframes are not selectable.
+- Users cannot drag, move, delete or edit them.
+- Tapping a keyframe must not activate it.
+- Timeline navigation and playback must continue working normally.
+
+When a layer is selected:
+
+- Keyframes belonging to that layer become interactive.
+- Users can select individual keyframes.
+- Users can drag and reposition keyframes.
+- Users can delete individual keyframes.
+- Users can edit the associated property values.
+- Users can access the relevant animation controls.
+
+When switching layers:
+
+- The newly selected layer becomes the active layer for keyframe editing.
+- The previous layer's keyframes become non-interactive.
+- The newly selected layer's keyframes become interactive.
+- Existing keyframes must remain unchanged.
+
+When deselecting a layer:
+
+- Keyframe interaction must immediately become disabled again.
+- All keyframes remain visible.
+
+Do not hide, remove or visually erase keyframes when their layers are not selected.
+
+5. Property-Specific Keyframe Behaviour
+
+When a user selects an individual property keyframe, the associated property control should reflect that keyframe's value.
+
+For example:
+
+1. Select a layer.
+2. Open its Blur effect.
+3. Find the Magnitude property.
+4. Add a keyframe.
+5. Move the playhead.
+6. Change Magnitude.
+7. Add another keyframe.
+
+Only Magnitude should animate between those two values.
+
+Strength and Intensity must remain unaffected unless the user independently adds keyframes to them.
+
+The same behaviour must apply in reverse when editing existing keyframes.
+
+6. Interpolation and Easing
+
+Each property must support its own interpolation settings.
+
+Include:
+
+- Linear interpolation.
+- Hold/constant interpolation.
+- Smooth interpolation.
+- Bezier/easing curves where supported by the existing animation engine.
+
+Changing the easing of one property's keyframe must not change the easing of another property's animation.
+
+7. Universal Application
+
+This functionality must work throughout LayerCut, not just on effects.
+
+Support individual property keyframes wherever animation is available, including:
+
+- Effects and effect parameters.
+- Position.
+- Scale.
+- Rotation.
+- Opacity.
+- Text properties.
+- Shape properties.
+- Masks.
+- Transform controls.
+- Other animatable numeric values.
+
+Do not introduce separate keyframe behaviours for different parts of the application. Use one consistent underlying property-based animation system.
+
+8. UI and Interaction Requirements
+
+Keep the existing LayerCut design language.
+
+- Do not introduce unnecessary containers around every keyframe control.
+- Do not overcrowd the timeline.
+- Keep property names readable.
+- Make keyframes easy to identify and select.
+- Maintain clear visual separation between individual property tracks.
+- Preserve the existing timeline layout wherever possible.
+- Keep the interface responsive on mobile devices.
+- Provide appropriate visual feedback when a layer is selected and its keyframes become editable.
+
+Do not redesign unrelated parts of the application.
+
+9. Technical Requirements
+
+Implement this properly in the existing animation architecture.
+
+Each keyframe should be associated with:
+
+- A unique keyframe ID.
+- A layer ID.
+- A property ID or property path.
+- A timestamp.
+- An animated value.
+- Interpolation/easing metadata.
+
+The animation engine must evaluate each property's animation independently at the current playhead position.
+
+Ensure:
+
+- No shared keyframe data between unrelated properties.
+- No accidental creation of group-wide keyframes.
+- No accidental deletion of unrelated keyframes.
+- Correct timeline synchronization.
+- Correct playback and animation rendering.
+- Existing projects and keyframe data remain compatible.
+- Saving and reopening projects preserves all keyframe information.
+
+10. Testing and Acceptance Criteria
+
+Test the following before considering the update complete:
+
+1. Add a Blur effect and animate Magnitude only.
+2. Confirm Strength and Intensity remain static.
+3. Animate Strength independently.
+4. Confirm both animations play simultaneously without interfering with each other.
+5. Select another layer and verify the previous layer's keyframes become non-interactive.
+6. Deselect all layers and verify keyframes remain visible but cannot be interacted with.
+7. Select a layer again and verify its keyframes become editable.
+8. Move and delete individual keyframes without affecting other tracks.
+9. Save and reopen a project and verify all animations remain intact.
+10. Test playback at different playhead positions to verify interpolation and property values.
+
+FINAL REQUIREMENT:
+
+Do not just redesign how keyframes look. Implement the actual underlying functionality.
+
+LayerCut must have true independent property-level keyframes, with layer selection controlling whether keyframes can be interacted with.
+
+Preserve all existing functionality that is not part of this revision.
+================================================
+1. VIDEO PLAYBACK — CRITICAL PRIORITY
+================================================
+
+Video playback is unreliable and must be fixed first.
+
+Investigate and fix:
+- Videos that refuse to start or remain frozen.
+- Player and decoder initialization failures.
+- Loading and buffering problems.
+- Playback after selecting a different clip.
+- Seeking that does not display the correct frame.
+- Play/pause state becoming inconsistent.
+- Timeline playhead and preview synchronization.
+- Audio/video synchronization.
+- Duplicate player instances or repeated initialization.
+- Resource leaks when clips are changed or the editor is closed.
+
+Requirements:
+- Imported videos must play reliably in the preview monitor.
+- Support all formats the application claims to support.
+- Handle Android file permissions, content URIs and imported-file access correctly.
+- Seeking must update the preview to the correct frame.
+- Play, pause and resume must work consistently.
+- Playback must remain synchronized with the timeline.
+- Offline imported videos must work.
+- Preserve existing fullscreen and rotation functionality.
+- Handle unsupported formats and decoding errors clearly.
+- Release player and decoder resources when they are no longer needed.
+
+Do not replace the existing video engine before investigating its current implementation. Do not hide errors or fake playback states. Fix the actual playback pipeline.
+
+FONT IMPORT UI CLEANUP
+
+Remove unnecessary instructional text from the Font Import section.
+
+- Do not display explanations such as "Import .TTF/.OTF files" or similar tutorial-style instructions.
+- Assume users already know what file formats they are importing.
+- Keep the interface minimal and clean.
+- Show only the necessary import button and font-related information.
+- Do not add redundant descriptions, tips or instructions.
+
+Goal: A clean, professional font import interface without obvious explanations or clutter.
+
+================================================
+2. MUSIC AND SFX PLAYBACK — CRITICAL PRIORITY
+================================================
+
+Audio playback is unreliable, including previews inside the Music Library.
+
+Observed problems include:
+- "Cannot preview this audio clip" appearing for some tracks.
+- Some tracks failing to play.
+- Incorrect or inconsistent play/pause indicators.
+- Playback behaving incorrectly when switching tracks.
+- Preview playback potentially interfering with timeline audio.
+
+Fix the underlying audio loading, decoding and playback implementation.
+
+Requirements:
+- Support all audio formats the application claims to support.
+- Correctly handle Android content URIs, imported files and file permissions.
+- Fix decoder and audio initialization failures.
+- Start each track at the correct position.
+- Keep play/pause indicators synchronized with actual playback.
+- Display accurate duration and playback progress.
+- Support seeking where applicable.
+- Stop the previous preview when another track is selected.
+- Prevent multiple preview tracks from playing simultaneously.
+- Release audio resources correctly when leaving the library or changing tracks.
+- Ensure Music Library previews do not interfere with timeline audio playback.
+- Ensure SFX previews use reliable playback handling too.
+- Handle failed or unsupported files with useful error feedback.
+
+Do not simply hide "Cannot preview this audio clip". Identify and fix the real compatibility, file-access or decoder problem.
+
+==============
+
+MORE EFFFECTS
+
+My already there *86 + these
+
+Distort / Warp
+- *Liquid Wobble*: jelly-like wobble distortion
+- *Wave Warp*: sine wave bend
+- *Bulge / Pinch*: lens bulge in/out
+- *Swirl*: vortex twist
+- *Kaleidoscope*: mirrored radial slices
+- *Mirror Split*: left/right mirror
+- *Pixel Stretch*: vertical smear stretch
+- *Slit Scan*: time-slice stretch
+- *Liquify Push*: finger drag warp
+- *Zigzag*: zigzag edge displacement
+- *Ripple*: water ripple rings
+- *Heat Haze*: rising heat shimmer
+- *Lens Distortion*: barrel / pincushion
+- *Turbulence Warp*: noisy displacement
+- *Corner Pin Warp*: drag 4 corners
+
+Color / Grade
+- *Duotone*: 2-color grade
+- *Tritone*: 3-color grade
+- *Teal & Orange*: cinematic grade
+- *Black & White Pro*: contrast + grain B&W
+- *Infrared*: false-color IR look
+- *Negative*: invert colors
+- *Posterize*: reduce color steps
+- *Solarize*: partial invert
+- *Color Shift*: hue rotate over time
+- *Split Tone*: shadows/highlights tint
+- *Vignette Color*: colored vignette
+- *Film Fade*: lifted blacks fade
+- *Cross Process*: shifted film colors
+- *Selective Color*: keep 1 color, rest B&W
+- *HDR Pop*: local contrast boost
+
+Light / Glow / Lens
+- *Lens Flare*: anamorphic flare
+- *Light Leak*: film light leak
+- *God Rays*: volumetric light beams
+- *Neon Edge*: neon outline
+- *Bloom*: soft highlight bloom
+- *Star Burst*: star sparkle on highlights
+- *Bokeh*: fake depth bokeh dots
+- *Prism*: rainbow light split
+- *Glitch RGB Split*: heavy RGB split
+- *Scanline Glow*: CRT scan glow
+- *Light Streaks*: horizontal light trails
+- *Sparkle*: twinkling particles
+- *Neon Trail*: moving neon trail
+- *Halo*: soft halo around subject
+- *Sunset Glow*: warm rim light
+
+Blur / Focus
+- *Motion Blur*: directional smear
+- *Radial Blur*: zoom blur from center
+- *Tilt Shift*: mini-world focus
+- *Spin Blur*: circular rotation blur
+- *Gaussian Blur Pro*: adjustable blur + edge keep
+- *Box Blur*: pixelated blur
+- *Focus Pull*: animated focus shift
+- *Smart Blur*: blur only flat areas
+- *Zoom Blur Pulse*: pulsing zoom blur
+- *Depth Blur*: blur by depth map
+
+Texture / Stylize
+- *Grain / Film Grain*: animated noise grain
+- *Paper Texture*: old paper overlay
+- *Comic / Toon*: cel shade + outline
+- *Oil Paint*: painterly smear
+- *Watercolor*: soft paint bleed
+- *Sketch*: pencil sketch lines
+- *Pixel Art*: pixelate to retro
+- *Mosaic*: tile mosaic
+- *Ascii Art*: text-based image
+- *Emboss*: 3D embossed relief
+
+Motion / Time
+- *Echo / Trails*: frame echo ghosting
+- *Time Freeze*: freeze + camera move
+- *Reverse*: reverse playback effect
+- *Speed Ramp*: smooth speed curve
+- *Stop Motion*: low FPS jitter
+- *Jitter*: random position shake
+- *Bounce*: spring bounce in/out
+- *Spin In*: rotate + scale in
+- *Whip Pan*: fast pan blur transition
+- *Strobe*: flashing frame strobe
+
+Mask / Key / Composite
+- *Chroma Key Pro*: green screen + spill
+- *Difference Key*: key by difference
+- *Shape Mask*: circle / star / heart mask
+- *Feather Mask*: soft edge mask
+- *Gradient Mask*: fade by gradient
+- *Text Mask*: fill with video inside text
+- *Clone*: duplicate layer offset
+- *Blend Multiply*: multiply blend mode
+- *Blend Screen*: screen blend mode
+- *Blend Overlay*: overlay blend mode
+
+3D / Perspective
+- *3D Tilt*: perspective tilt on drag
+- *Cube*: rotate on cube faces
+- *Flip Page*: page turn 3D
+- *Sphere Wrap*: wrap onto sphere
+- *Cylinder*: wrap onto cylinder
+- *Parallax*: depth parallax move
+- *3D Extrude*: extruded text / shape
+- *Isometric*: fake isometric tilt
+- *Floor Reflection*: mirror floor reflection
+- *Floating*: levitate with shadow
+
+Audio / Generative / Misc
+- *Beat Pulse*: scale on beat
+- *Waveform*: audio waveform overlay
+- *Equalizer Bars*: classic EQ bars
+- *Particle Rain*: falling particles
+- *Confetti Burst*: burst on beat
+
+That puts you at *212 total*.
+
+
+Build the LayerCut export flow as 2 full screens inside the existing app, and make export actually work. Don't change anything else in the app.
+
+GLOBAL RULES
+- Use the app's existing theme variables for every background, text color, card, border and button. Never hardcode black, white or raw hex colors, so light and dark mode both work.
+- Tapping "Export Project" navigates to a new full screen. It must not be a popup, modal or overlay.
+- Keep the screen awake while exporting.
+
+NO HARDCODED VALUES
+Every number and name on both screens is computed from real state. The values in this prompt (74.1 MB, 20 Mbps, 42%, ~18s, Project 4, 1920×1080, 00:00) are only examples of the format. Never write them into the code.
+- Project name: the current project's real name.
+- Selected options: start with sensible defaults (1080p, 30 FPS, Auto), then store whatever the user picks and use it everywhere.
+- Frame size: from the selected resolution (720p = 1280×720, 1080p = 1920×1080, 4K = 3840×2160) adjusted to the project's real aspect ratio.
+- "The encoder will use X Mbps": X comes from the selected bitrate preset, resolution and FPS.
+  Base at 30 FPS: 720p = 5, 1080p = 8, 4K = 35 Mbps.
+  FPS multiplier: 24 = 0.8, 30 = 1, 60 = 1.5, 120 = 2.2.
+  Preset multiplier: Low 0.5, Auto 1, Medium 1.5, High 2, Max 2.5. Custom uses the Mbps the user types in.
+- Estimated File Size = (video Mbps + audio Mbps) × project duration in seconds ÷ 8, shown in MB or GB. It recalculates whenever any option changes.
+- Capture Frame subtitle: "Frame at <real playhead time> • <selected output size>".
+- Progress % = elapsed recording time ÷ project duration.
+- Time left = (duration − elapsed), updating live.
+- Header, button labels and status text come from state, not fixed strings.
+
+SCREEN 1: Export Options
+- Header: back arrow, title "Export Project", subtitle with the project name.
+- Section title: "Video Output Format".
+- Resolution: 3 pills in one row: 720p, 1080p, 4K.
+- Frame Rate (FPS): 4 pills in one row: 24 FPS, 30 FPS, 60 FPS, 120 FPS.
+- Bitrate: 2 rows of 3 pills: Auto, Low, Medium / High, Max, Custom. Under it, the live "The encoder will use X Mbps." text.
+- One pill per group is selected at a time. The selected pill uses the theme's highlighted card color with a visible border.
+- Card: "Estimated File Size" with the calculated size in bold, and a download icon on the right.
+- Card: camera icon, "Capture Frame (PNG)", and the live "Frame at ... • ..." subtitle below it.
+- Info text: "Export records the project in real time, so keep this tab open until it finishes. Audio from video and audio layers is included."
+- Bottom row: [Cancel] (secondary) and [Export Project] (primary, wider).
+
+SCREEN 2: Exporting
+- Header: back arrow, title "Exporting...", subtitle with the project name.
+- Preview box: a large 16:9 rounded rectangle near the top, centered. It must be clearly visible against the background, using a border plus a fill slightly different from the screen background (both from theme colors).
+  - It is completely empty while exporting: no icon, no text, no spinner, no play button.
+  - When export finishes, the finished video appears inside this same box. Tapping the box opens a full-screen preview.
+- Progress bar (below the preview):
+  - A scissors icon, facing right, sits ON the line at the current progress point.
+  - The line behind the scissors is solid (already cut). The line ahead is dashed (still to cut).
+  - The scissors does a small open-close snip animation every 0.5s while moving left to right.
+  - Below it, centered and bold: "<percent>% • ~<seconds>s left", updating live.
+  - Below that, in secondary text: "Keep this tab open. Recording in real time."
+- Bottom: one full-width [Cancel] button. No "View Preview" button and no other buttons.
+
+BEHAVIOR
+- Export runs in real time. Percent and time left update continuously.
+- Cancel stops the export and returns to Screen 1 with the user's previous choices still selected.
+- At 100%: the scissors reaches the end, the whole line becomes solid, the video fills the preview box, and the header title changes from "Exporting..." to "Export Complete".
+
+EXPORT MUST ACTUALLY WORK (MP4 ONLY)
+Export is currently broken. Fix it so it produces a real, playable video file.
+- The only output format is MP4. Remove any WebM or other format option, and never save a WebM file renamed to .mp4.
+- Render the timeline (all video, image, text, overlay and effect layers) onto a canvas at the selected resolution and FPS. Capture it with canvas.captureStream(selected FPS).
+- Mix all audio (video audio, music, SFX) into one audio track through the Web Audio API (AudioContext + MediaStreamDestination) and add that track to the same stream, so the exported file has sound.
+- Record with MediaRecorder using videoBitsPerSecond = the selected Mbps × 1,000,000.
+- Choose the MIME type by checking MediaRecorder.isTypeSupported, in this order: "video/mp4;codecs=avc1.42E01E,mp4a.40.2", then "video/mp4". If neither is supported, record WebM and convert it to MP4 in the browser before saving. Do not fail silently.
+- Playback during export runs at normal speed from 0 to the project's end. Progress % and time left come from the real playback time. Stop the recorder exactly at the end of the project.
+- When finished, build a Blob from the recorded chunks, show it in the preview box, and save it with a download link named "<Project name>.mp4".
+- Cancel stops the recorder, discards the chunks and releases the stream, the audio context and the wake lock.
+- If anything fails, show a clear error on the Exporting screen with a Cancel button. Never leave it stuck at a percentage.
+- "Capture Frame (PNG)" saves the current frame from the canvas with canvas.toBlob as "<Project name>-frame.png".
+- Check before finishing: exporting a 5-second project gives an MP4 that plays in the phone's gallery with video and sound.
+
+==================================
+3. MUSIC LIBRARY — DISPLAY AND LAYOUT
+================================================
+
+Fix the Music Library layout shown in the supplied screenshots.
+
+HEADER
+- Preserve the Back button.
+- Preserve the Music Library title.
+- Preserve the audio track count.
+- Preserve the Files button.
+
+TABS AND SEARCH
+- Keep the Music and SFX tabs.
+- Switching tabs must show the correct content and count.
+- Keep search and make it search actual audio tracks.
+
+TRACK LIST
+Each track should display:
+- Play/pause control.
+- Track name.
+- Artist or source information.
+- Duration.
+
+Fix:
+- Track names clipped unnecessarily.
+- Horizontal overflow.
+- Misaligned play buttons and metadata.
+- Inconsistent row heights.
+- Excessive empty space.
+- Incorrect active-track highlighting.
+- Playback indicators that do not match actual playback.
+
+ADD BUTTON POSITIONING
+The current layout has oversized empty containers and Add buttons positioned far away from their intended content.
+
+Fix this:
+- Keep each Add button close to its corresponding item or section.
+- Remove unnecessary vertical gaps.
+- Do not use excessively tall empty containers.
+- Align section labels, content and Add buttons correctly.
+- Prevent text from being clipped off the screen.
+- Make the layout responsive to different mobile screen widths.
+
+PRESERVE
+- Music tab.
+- SFX tab.
+- Files button.
+- Search.
+- Existing audio tracks and sound effects.
+- Track names, artist/source information and durations.
+- Existing Add functionality.
+
+Do not remove existing tracks or audio features.
+
+================================================
+4. EFFECTS LIBRARY — REPLACE OLD CARD LAYOUT
+================================================
+
+The current Effects Library uses an old two-column boxed-card layout. This is not the desired design.
+
+Use the previously supplied Effects Library reference screenshot as the structural target.
+
+IMPORTANT:
+- Do not preserve the old boxed-card arrangement.
+- Do not merely make the old cards smaller or remove only their borders.
+- Remove the individual card-based structure entirely.
+- Do not change the existing colors, typography, fonts, text sizes, text styling or icon styling. This is a layout and structure change only.
+
+NEW LIBRARY STRUCTURE
+Arrange the library as follows:
+- Effects Library header.
+- Effect count underneath.
+- Search bar.
+- Recent effects section.
+- Vertically stacked effect categories.
+- Category icon and heading.
+- See all action aligned to the right.
+- Horizontally scrolling effect thumbnails.
+- Effect names directly underneath thumbnails.
+
+Use the reference's overall structure and spacing.
+
+CATEGORIES
+Preserve all existing categories and organize them in the reference-style layout. Include the existing categories such as:
+- Recent
+- 3D
+- Shake
+- Glow / Light
+- Blur
+- Color
+- Distortion
+- Stylization
+- Motion
+- Simulation
+- Generators
+
+Do not delete or rename existing categories just to match this list. Retain additional existing categories.
+
+THUMBNAILS
+- Use square preview thumbnails.
+- Keep thumbnail dimensions consistent within each carousel.
+- Rounded corners may be applied to the thumbnails themselves.
+- Place effect names directly underneath.
+- Do not surround each effect with a large card, background panel or border.
+- Do not place effect descriptions inside oversized containers.
+- Keep spacing compact and consistent.
+- Show approximately five thumbnail positions across the screen where screen width allows, with the next item allowed to be partially visible.
+
+SCROLLING AND INTERACTIONS
+- Each category has its own horizontal scrolling carousel.
+- The library scrolls vertically.
+- Horizontal scrolling must not interfere with vertical scrolling.
+- Tapping an effect opens the existing effect preview/application flow.
+- See all opens the complete category listing.
+- Search searches the real effect registry.
+- Recent updates automatically when effects are used.
+- Preserve existing filtering and effect application functionality.
+
+PRESERVE ALL EXISTING EFFECTS
+Keep:
+- Effect registry and identifiers.
+- Effect descriptions and parameters.
+- Shaders and rendering implementations.
+- Previews.
+- Presets.
+- Search and filtering.
+- Effect application logic.
+
+Do not use fake effects or static mockups.
+
+Update the Plugin Manager import button label from "Import Plugin Package (.lplugin / .json)" to "Import Plugin Package (.layfx / .json)". Keep every single other part of the Plugin Manager UI, layout, text, installed plugin list, and tabs completely identical.
+
+LayerCut Pro – Screen & Navigation Specification
+ 
+1. Welcome / Sign-In Screen
+ 
+- This screen appears only once, the first time the user opens the app. It does not appear on subsequent launches.
+- Content:
+- LayerCut logo and app name
+- Tagline: Cut Different. 200+ effects. Zero watermark. All you.
+- Primary button: Continue with Google
+- Secondary button: Continue as Guest
+- Footer text: By continuing you agree to Terms and Privacy. Terms and Privacy are clickable links.
+- Behavior:
+- If the user selects Continue with Google: complete sign-in, then navigate to the Home Screen.
+- If the user selects Continue as Guest: skip sign-in, then navigate directly to the Home Screen.
+- On all future app launches: skip this screen entirely and go straight to the Home Screen.
+ 
+2. Home Screen – Updates Only
+ 
+- All existing content and layout remains unchanged. Only the following modifications apply:
+- Bottom navigation bar: change the label from Help to Support.
+- Top-right corner:
+- If the user is signed in: display their profile photo, display their username, and show the settings gear icon.
+- If the user is using the app as a guest: display a default placeholder icon instead of a profile photo, and display a Sign In button in place of the username. Tapping this button opens the Google sign-in option so the user can sign in at any time.
+- No other elements, projects, aspect ratio options, or navigation items are altered.
+ 
+3. Support Screen
+ 
+- Accessed by tapping Support in the bottom navigation bar.
+- Content:
+- Page title: Support
+- Subtitle: We're here to help. Get support and stay connected.
+- Options list:
+- Join our Discord Community – Chat, get help and share your edits
+- Follow us on TikTok – Tips, tutorials and updates
+- Report a Problem – Tell us what's not working
+- FAQ – Answers to common questions
+- Contact Email – support@layercut.app
+- Official Website – layercut.app. Label: Long press to copy
+- Footer text: Made by Star
+- Three-dot menu icon in the top-right corner.
+ 
+Full User Flow Summary
+ 
+- First launch only: App opens to Welcome Screen → user chooses Google Sign-In or Guest → proceeds to Home Screen.
+- All subsequent launches: App opens directly to Home Screen.
+- Guest users: Can tap the Sign In button in the top-right corner at any time to sign in later.
+- All users: Can tap Support on the bottom navigation bar to open the Support Screen.
+================================================
+5. OVERLAY LIBRARY — REMOVE UNNECESSARY CONTAINERS
+================================================
+
+The current Overlays library places every overlay inside a large rounded rectangular card with its own background and border. This is unnecessarily cluttered.
+
+Clean up the layout.
+
+REMOVE:
+- Large outer containers surrounding individual overlays.
+- Individual card backgrounds.
+- Unnecessary borders around every overlay.
+- Nested panels around thumbnails.
+- Excessive padding around each overlay.
+- The prominent Save/Download button from every overlay item.
+
+Do not simply shrink the cards. Remove the oversized card structure.
+
+OVERLAY ITEM LAYOUT
+Each overlay should display:
+- Preview thumbnail.
+- Small preview/visibility icon in the thumbnail's top-right corner.
+- Overlay name underneath.
+- Existing blend-mode information where applicable.
+- One primary + Add action.
+
+The thumbnail may retain subtle rounded corners. Use spacing, not large boxes, to separate items.
+
+SAVE/DOWNLOAD FUNCTIONALITY
+- Remove the prominent Save/Download button from individual overlay cards.
+- Keep + Add as the primary action for applying an overlay to the current project.
+- If saving or downloading is still required, retain that functionality in an appropriate preview or additional-actions area.
+- Do not break existing asset storage or download functionality.
+
+CATEGORY FILTERS
+Preserve the horizontal category filters, including existing categories such as:
+- All
+- Light Leaks
+- Flashes & Bursts
+- Sparks and other existing categories.
+
+Keep horizontal scrolling functional.
+
+GRID AND RESPONSIVENESS
+- Maintain the existing two-column mobile layout if it remains appropriate for the cleaned-up overlay browser.
+- Let thumbnails use the available width.
+- Keep thumbnail proportions consistent.
+- Reduce unnecessary vertical spacing.
+- Prevent overlay names from overflowing.
+- Keep + Add accessible.
+- Ensure the layout works on different phone widths.
+
+PRESERVE
+- Existing colors and typography.
+- Existing icons.
+- Overlay previews and assets.
+- Overlay categories.
+- Preview functionality.
+- Actual Add-to-project functionality.
+- Asset storage and download capability.
+
+Do not redesign unrelated screens.
+
+================================================
+6. TIMELINE — REMOVE REDUNDANT LABELS
+================================================
+
+The timeline currently displays redundant labels such as "3D" and "CUT" inside clip labels.
+
+Fix the timeline display:
+- Remove the unnecessary "CUT" text label.
+- Remove the unnecessary "3D" text label from timeline clip labels.
+- Keep the actual clip name or filename readable.
+- Keep meaningful layer identification.
+- Keep timeline clips compact and uncluttered.
+
+IMPORTANT:
+Remove only redundant text indicators. Do not remove or disable the actual Cut operation, 3D functionality or related tools.
+
+================================================
+7. 3D CUBE — ACTIVE STATE
+================================================
+
+The 3D cube icon in the upper toolbar should communicate its active state.
+
+Currently, it can remain a white outline even when 3D is enabled.
+
+Requirements:
+- When 3D is enabled, fill or highlight the cube using the existing lime accent or the application's system accent color.
+- When 3D is disabled, restore the normal inactive icon appearance.
+- Preserve the original cube icon shape.
+- Update the icon automatically when the actual 3D state changes.
+- Keep the treatment subtle and consistent with LayerCut Pro.
+- Do not introduce a new accent color.
+
+The icon must reflect the real 3D state, not a manually toggled decorative state.
+
+================================================
+8. GRAPH COPY AND PASTE
+================================================
+
+Implement a functional clipboard for the animation graph editor.
+
+The existing clipboard control should copy and paste real graph configurations.
+
+COPY GRAPH
+Copy:
+- Graph/easing type.
+- Bezier control points.
+- Interpolation configuration.
+- Easing settings.
+- Relevant graph parameters.
+
+PASTE GRAPH
+- Apply the copied curve to another selected animation property.
+- Reproduce the exact curve shape and control-point coordinates.
+- Preserve the destination property's existing keyframe values and timing unless the operation explicitly requires otherwise.
+- Allow graph reuse across different properties and layers.
+
+The pasted graph must reproduce the original easing behaviour accurately.
+
+================================================
+9. EFFECT COPY AND PASTE
+================================================
+
+Implement complete effect copying and pasting.
+
+COPY EFFECT
+Copy the complete effect configuration, including:
+- Effect identifier and type.
+- All parameter values.
+- Custom settings.
+- Enabled/disabled state.
+- Effect-specific configuration.
+- Relevant keyframes and animation data where applicable.
+
+PASTE EFFECT
+- Apply the copied effect to the selected destination layer.
+- Restore all copied parameter values.
+- Preserve supported animation and keyframes.
+- Do not reset values to defaults.
+- Allow the copied effect to be reused on multiple layers.
+
+COPY AND PASTE EFFECT VALUES
+Also support copying an effect's settings and pasting those settings elsewhere.
+
+For example, copying a Pulse Opacity effect should retain its opacity, intensity, custom parameters and supported animation data.
+
+Distinguish between:
+- Copying an entire effect.
+- Copying only effect parameter values.
+- Copying an animation graph.
+
+These are separate clipboard operations and must not be confused.
+
+================================================
+10. SHARED CLIPBOARD SYSTEM
+================================================
+
+Implement a reliable internal clipboard supporting:
+1. Graph configurations.
+2. Complete effects.
+3. Effect parameter values.
+
+Requirements:
+- Preserve copied data accurately.
+- Support copying between layers.
+- Validate clipboard data before pasting.
+- Prevent incompatible data from being pasted into unrelated controls.
+- Handle empty clipboard states.
+- Provide subtle feedback when copying or pasting succeeds.
+- Avoid corrupting existing project data.
+- Preserve numeric precision and parameter types.
+- Preserve Bezier coordinates and supported keyframe data.
+
+Use the existing clipboard controls where appropriate. Do not add duplicate controls unnecessarily.
+
+================================================
+11. GENERAL PRESERVATION RULES
+================================================
+
+This is an update to the existing LayerCut Pro application.
+
+DO NOT:
+- Rebuild the application.
+- Change colors or typography globally.
+- Redesign unrelated screens.
+- Remove existing functionality.
+- Replace working components unnecessarily.
+- Replace real functionality with mockups.
+- Hardcode fake playback states.
+- Hide errors instead of fixing their causes.
+- Break existing projects or imported assets.
+- Delete effects, overlays, presets, shaders or audio files.
+- Change the existing animation engine without a clear technical reason.
+
+Preserve:
+- Existing editor layout.
+- Timeline and layer system.
+- Video and audio functionality.
+- Effects engine and shader system.
+- Animation engine and graph editor.
+- Music and SFX library.
+- Overlay library assets and categories.
+- Existing presets and project compatibility.
+
+================================================
+12. TESTING AND VERIFICATION
+================================================
+
+Do not consider the work complete just because the interface looks correct. Test actual functionality.
+
+VIDEO
+- Import and play different videos.
+- Pause and resume.
+- Seek forward and backward.
+- Switch between clips.
+- Verify preview and timeline synchronization.
+- Test offline playback.
+- Check resource handling when switching clips.
+
+AUDIO
+- Preview different music files.
+- Preview SFX files.
+- Switch tracks while playback is active.
+- Pause and resume.
+- Verify playback progress and duration.
+- Verify active-track indicators.
+- Test all claimed supported audio formats.
+- Check that preview playback does not interfere with timeline audio.
+
+MUSIC LIBRARY
+- Switch between Music and SFX.
+- Search for tracks.
+- Verify track metadata.
+- Verify Add button positioning.
+- Check for clipped text and excessive empty space.
+- Test different mobile screen widths.
+
+EFFECTS LIBRARY
+- Verify the old boxed-card layout is gone.
+- Verify category carousels scroll independently.
+- Verify effect names and thumbnails display correctly.
+- Verify search and See all.
+- Apply real effects to layers.
+
+OVERLAY LIBRARY
+- Verify oversized individual containers are removed.
+- Verify the Save/Download button is no longer repeated on every item.
+- Verify + Add still applies the overlay.
+- Verify preview and asset functionality.
+- Verify category filters.
+
+TIMELINE AND 3D
+- Verify redundant CUT and 3D text labels are removed.
+- Verify Cut functionality remains available.
+- Toggle 3D on and off and verify the cube indicator updates correctly.
+
+CLIPBOARD
+- Copy and paste graphs.
+- Verify Bezier curves remain identical.
+- Copy and paste effects.
+- Verify all parameter values.
+- Test supported keyframes and animations.
+- Test copying between multiple layers.
+- Verify incompatible clipboard data is rejected safely.
+
+FIX THE PIXELATED/blocky 
+
+ cutout and brush mask preview in my app.
+
+Problem:
+When isolating a character in the Cutout screen, the green mask/brush overlay looks heavily pixelated, stair-stepped, and blocky instead of smooth.
+
+Context / Stack:
+- Platform & tech stack: [e.g., Android Kotlin + OpenGL / iOS Swift + Metal / Flutter / React Native / WebGL]
+- How cutout & brush currently work: [e.g., ML segmentation mask + manual green brush strokes drawn onto a canvas/texture and overlaid on the video frame]
+- Where pixelation happens: [e.g., on the live preview, while painting brush strokes, or when zooming in]
+
+Likely causes to inspect and fix:
+1. Low-resolution mask/canvas or nearest-neighbor upscaling (GL_NEAREST / FilterMode.nearest / unsmoothed bitmap scaling) when rendering the green mask over the video frame.
+2. Hard thresholding (e.g., `mask > 0.5`) instead of smooth anti-aliased blending (`smoothstep` / alpha blending / anti-aliased strokes).
+3. Unsmoothed brush input points or a low-res brush buffer instead of interpolating touch points (quadratic/cubic curves) at preview/frame resolution.
+
+Please:
+1. Inspect the relevant cutout, mask buffer, brush input, and overlay rendering code.
+2. Explain the root cause(s) clearly.
+3. Implement a clean fix so the green overlay and brush strokes render smoothly with proper anti-aliasing and resolution scaling without hurting real-time preview performance.
+
+================================================
+FINAL ACCEPTANCE CRITERIA
+================================================
+
+The update is complete only when:
+
+1. Video playback works reliably.
+2. Music and SFX playback work reliably.
+3. Music Library previews work without unexplained errors.
+4. Music Library content is properly displayed and aligned.
+5. Add buttons are positioned correctly.
+6. Effects Library uses the reference-style horizontal category carousel layout without individual boxed effect cards.
+7. Overlay Library no longer uses oversized individual containers or repeated Save/Download buttons.
+8. Timeline labels are clean and uncluttered.
+9. The 3D cube correctly indicates its active state.
+10. Graph copy/paste works accurately.
+11. Effect copy/paste preserves complete configurations.
+12. Existing projects, assets and functionality remain intact.
+
+MANDATORY DEVELOPMENT ORDER
+---------------------------
+1. Video playback.
+2. Music and SFX playback.
+3. Music Library display and Add button positioning.
+4. Effects Library redesign.
+5. Overlay Library cleanup.
+6. Timeline label cleanup.
+7. 3D cube active-state indicator.
+8. Graph clipboard.
+9. Effect and parameter clipboard.
+10. Full regression testing.
+
+FINAL DEVELOPMENT INSTRUCTION
+------------------------------
+Prioritize playback reliability above all other work. Video playback, music playback and Music Library display are the most important issues.
+
+After those are fixed, implement the library layout improvements and clipboard features without damaging existing functionality.
+
+Make actual code changes, test them, and report any remaining issues honestly. Do not mark a feature complete unless it has been verified to work.
